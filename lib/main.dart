@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'ocr_scanner_page.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const MaterialApp(
+    debugShowCheckedModeBanner: false,
+  ));
 }
 
 class MyApp extends StatelessWidget {
