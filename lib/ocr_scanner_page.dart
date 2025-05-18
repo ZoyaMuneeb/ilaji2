@@ -50,18 +50,16 @@ class _OCRScannerPageState extends State<OCRScannerPage> {
       final textRecognizer = TextRecognizer();
       final RecognizedText recognizedText = await textRecognizer.processImage(inputImage);
 
-      setState(() {
-        _ocrText = recognizedText.text;
-      });
-
-      print("OCR Text: ${recognizedText.text}");
       await textRecognizer.close();
+
+      Navigator.pop(context, recognizedText.text);
     } catch (e) {
       print("Error scanning text: $e");
     } finally {
       setState(() => _isProcessing = false);
     }
   }
+
 
   @override
   void dispose() {
