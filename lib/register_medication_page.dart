@@ -1,7 +1,13 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
+import 'package:supabase/supabase.dart';
 import '../ocr_scanner_page.dart';
 import 'confirm_medication_page.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+// Your direct SupabaseClient setup
+final supabase = SupabaseClient(
+  'https://rotfxfkenueckwaemhvw.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvdGZ4ZmtlbnVlY2t3YWVtaHZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc0MDE3MDQsImV4cCI6MjA2Mjk3NzcwNH0.4M4xgbYKE_3Im6BQLiSnrLtjgCnqEVie9T0xgbZRLdc',
+);
 
 class RegisterMedicationPage extends StatefulWidget {
   const RegisterMedicationPage({Key? key}) : super(key: key);
@@ -18,7 +24,7 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
     setState(() => _isLoading = true);
 
     try {
-      final result = await Supabase.instance.client
+      final result = await supabase
           .from('medicine')
           .select()
           .or('pharm_name.ilike.%$query%,brand_names.ilike.%$query%')
@@ -28,7 +34,10 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ConfirmMedicationPage(medData: result.first),
+            builder: (_) => ConfirmMedicationPage(
+              medData: result.first,
+              selectedBrand: query,
+            ),
           ),
         );
       } else {
@@ -45,7 +54,6 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
       setState(() => _isLoading = false);
     }
   }
-
 
   void _navigateToOCR() async {
     final result = await Navigator.push(

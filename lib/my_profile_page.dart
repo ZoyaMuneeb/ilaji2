@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase/supabase.dart';
 import 'register_medication_page.dart';
+
+// Supabase client defined directly (same as your other pages)
+final supabase = SupabaseClient(
+  'https://rotfxfkenueckwaemhvw.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvdGZ4ZmtlbnVlY2t3YWVtaHZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc0MDE3MDQsImV4cCI6MjA2Mjk3NzcwNH0.4M4xgbYKE_3Im6BQLiSnrLtjgCnqEVie9T0xgbZRLdc',
+);
 
 class MyProfilePage extends StatefulWidget {
   const MyProfilePage({Key? key}) : super(key: key);
@@ -21,13 +27,22 @@ class _MyProfilePageState extends State<MyProfilePage> {
 
   Future<void> fetchUserMeds() async {
     try {
-      final data = await Supabase.instance.client
+      final userId = supabase.auth.currentUser?.id;
+
+      if (userId == null) {
+        print("No user logged in");
+        setState(() => isLoading = false);
+        return;
+      }
+
+      final response = await supabase
           .from('user_medications')
           .select()
+          .eq('user_id', userId)
           .order('created_at', ascending: false);
 
       setState(() {
-        userMeds = data;
+        userMeds = response;
         isLoading = false;
       });
     } catch (e) {
@@ -100,12 +115,27 @@ class _MyProfilePageState extends State<MyProfilePage> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               itemBuilder: (context, index) {
                 final med = userMeds[index];
+                final String medName = med['medicine_name'] ?? 'Unknown';
+                final String imagePath =
+                    'assets/images/${medName.toLowerCase().replaceAll(' ', '')}.jpg';
+
                 return Card(
                   margin: const EdgeInsets.symmetric(vertical: 8),
                   child: ListTile(
-                    leading: const Icon(Icons.medication_outlined),
-                    title: Text(med['medicine_name'] ?? 'Unknown'),
-                    subtitle: Text("${med['dosage']} • ${med['frequency']} • ${med['time_of_day']}"),
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.asset(
+                        imagePath,
+                        width: 50,
+                        height: 50,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                        const Icon(Icons.medication_outlined),
+                      ),
+                    ),
+                    title: Text(medName),
+                    subtitle: Text(
+                        "${med['dosage']} • ${med['frequency']} • ${med['time_of_day']}"),
                   ),
                 );
               },
