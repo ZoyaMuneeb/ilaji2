@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
 import '../ocr_scanner_page.dart';
 import 'confirm_medication_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
