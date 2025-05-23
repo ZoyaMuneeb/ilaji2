@@ -1,7 +1,8 @@
- import 'package:flutter/material.dart';
-import '../ocr_scanner_page.dart';
+
+import 'package:flutter/material.dart';
+import 'ocr_scanner_page.dart';
 import 'confirm_medication_page.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../supabase.dart';
 
 class RegisterMedicationPage extends StatefulWidget {
   const RegisterMedicationPage({Key? key}) : super(key: key);
@@ -14,23 +15,30 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
   final TextEditingController _controller = TextEditingController();
   bool _isLoading = false;
 
-  Future<void> _searchMedicine(String query) async {
+  Future<void> _searchMedicine(String query, {bool directRegister = false}) async {
     setState(() => _isLoading = true);
 
     try {
-      final result = await Supabase.instance.client
+      final result = await supabase
           .from('medicine')
           .select()
           .or('pharm_name.ilike.%$query%,brand_names.ilike.%$query%')
           .limit(1);
 
       if (result.isNotEmpty) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ConfirmMedicationPage(medData: result.first),
-          ),
-        );
+        if (directRegister) {
+          // Immediately go to confirmation
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ConfirmMedicationPage(medData: result.first),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Medication found. Tap "+" to confirm.')),
+          );
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No matching medicine found')),
@@ -47,16 +55,16 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
   }
 
 
-  void _navigateToOCR() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const OCRScannerPage()),
-    );
+    void _navigateToOCR() async {
+      final result = await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const OCRScannerPage()),
+      );
 
-    if (result != null && result is String) {
-      _controller.text = result;
-      _searchMedicine(result);
-    }
+      if (result != null && result is String) {
+        _controller.text = result;
+        await _searchMedicine(result, directRegister: true);
+      }
   }
 
   @override

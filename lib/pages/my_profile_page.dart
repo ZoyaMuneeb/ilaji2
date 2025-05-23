@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../supabase.dart';
+
 import 'register_medication_page.dart';
 
 class MyProfilePage extends StatefulWidget {
@@ -20,21 +21,28 @@ class _MyProfilePageState extends State<MyProfilePage> {
   }
 
   Future<void> fetchUserMeds() async {
-    try {
-      final data = await Supabase.instance.client
-          .from('user_medications')
-          .select()
-          .order('created_at', ascending: false);
-
-      setState(() {
-        userMeds = data;
-        isLoading = false;
-      });
-    } catch (e) {
-      print("Fetch error: $e");
-      setState(() => isLoading = false);
+  try {
+    final user = supabase.auth.currentUser;
+    if (user == null) {
+      throw Exception("User not logged in");
     }
+
+    final data = await supabase
+        .from('user_medications')
+        .select()
+        .eq('user_id', user.id)
+        .order('created_at', ascending: false);
+
+    setState(() {
+      userMeds = data;
+      isLoading = false;
+    });
+  } catch (e) {
+    print("Fetch error: $e");
+    setState(() => isLoading = false);
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -94,22 +102,23 @@ class _MyProfilePageState extends State<MyProfilePage> {
             child: isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : userMeds.isEmpty
-                ? const Center(child: Text("No medications added yet."))
-                : ListView.builder(
-              itemCount: userMeds.length,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemBuilder: (context, index) {
-                final med = userMeds[index];
-                return Card(
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  child: ListTile(
-                    leading: const Icon(Icons.medication_outlined),
-                    title: Text(med['medicine_name'] ?? 'Unknown'),
-                    subtitle: Text("${med['dosage']} • ${med['frequency']} • ${med['time_of_day']}"),
-                  ),
-                );
-              },
-            ),
+                    ? const Center(child: Text("No medications added yet."))
+                    : ListView.builder(
+                        itemCount: userMeds.length,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        itemBuilder: (context, index) {
+                          final med = userMeds[index];
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 8),
+                            child: ListTile(
+                              leading: const Icon(Icons.medication_outlined),
+                              title: Text(med['medicine_name'] ?? 'Unknown'),
+                              subtitle: Text(
+                                  "${med['dosage']} • ${med['frequency']} • ${med['time_of_day']}"),
+                            ),
+                          );
+                        },
+                      ),
           ),
         ],
       ),

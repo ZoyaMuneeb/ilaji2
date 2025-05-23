@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../supabase.dart';
 
 class ConfirmMedicationPage extends StatefulWidget {
   final Map<String, dynamic> medData;
@@ -62,14 +62,13 @@ class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    widget.medData['indication'] ?? 'No indication provided',
+                    indication,
                     style: const TextStyle(fontSize: 14),
                   ),
                 ),
               ],
             ),
           ),
-
           const SizedBox(height: 20),
           _pillDropdown("What is your daily dose?", ["25 µg", "50 µg", "75 µg"], dosage, (val) {
             setState(() => dosage = val!);
@@ -92,7 +91,7 @@ class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
                 final medName = widget.medData['pharm_name'];
 
                 try {
-                  final response = await Supabase.instance.client
+                  final response = await supabase
                       .from('user_medications')
                       .insert({
                     'medicine_name': medName,
@@ -110,7 +109,7 @@ class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
 
                   Navigator.popUntil(context, (route) => route.isFirst);
                 } catch (e) {
-                  print("Error saving medication: $e"); // 👈 important
+                  print("Error saving medication: $e");
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text("Failed to save medication.")),
                   );
@@ -135,11 +134,11 @@ class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
   }
 
   Widget _pillDropdown(
-      String label,
-      List<String> items,
-      String selected,
-      ValueChanged<String?> onChanged,
-      ) {
+    String label,
+    List<String> items,
+    String selected,
+    ValueChanged<String?> onChanged,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
       child: Column(
