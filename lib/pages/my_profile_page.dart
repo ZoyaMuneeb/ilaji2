@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../supabase.dart';
-
 import 'register_medication_page.dart';
 
 class MyProfilePage extends StatefulWidget {
@@ -21,28 +20,27 @@ class _MyProfilePageState extends State<MyProfilePage> {
   }
 
   Future<void> fetchUserMeds() async {
-  try {
-    final user = supabase.auth.currentUser;
-    if (user == null) {
-      throw Exception("User not logged in");
+    try {
+      final user = supabase.auth.currentUser;
+      if (user == null) {
+        throw Exception("User not logged in");
+      }
+
+      final data = await supabase
+          .from('user_medications')
+          .select()
+          .eq('user_id', user.id)
+          .order('created_at', ascending: false);
+
+      setState(() {
+        userMeds = data;
+        isLoading = false;
+      });
+    } catch (e) {
+      print("Fetch error: $e");
+      setState(() => isLoading = false);
     }
-
-    final data = await supabase
-        .from('user_medications')
-        .select()
-        .eq('user_id', user.id)
-        .order('created_at', ascending: false);
-
-    setState(() {
-      userMeds = data;
-      isLoading = false;
-    });
-  } catch (e) {
-    print("Fetch error: $e");
-    setState(() => isLoading = false);
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +112,8 @@ class _MyProfilePageState extends State<MyProfilePage> {
                               leading: const Icon(Icons.medication_outlined),
                               title: Text(med['medicine_name'] ?? 'Unknown'),
                               subtitle: Text(
-                                  "${med['dosage']} • ${med['frequency']} • ${med['time_of_day']}"),
+                                "${med['dosage']} • ${med['frequency']} • ${med['time_of_day']}",
+                              ),
                             ),
                           );
                         },

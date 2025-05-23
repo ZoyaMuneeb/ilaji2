@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'ocr_scanner_page.dart';
 import 'confirm_medication_page.dart';
@@ -27,11 +26,13 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
 
       if (result.isNotEmpty) {
         if (directRegister) {
-          // Immediately go to confirmation
           await Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ConfirmMedicationPage(medData: result.first),
+              builder: (_) => ConfirmMedicationPage(
+                                medData: result.first,
+                                selectedBrand: query,
+                              ),
             ),
           );
         } else {
@@ -54,17 +55,16 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
     }
   }
 
+  void _navigateToOCR() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const OCRScannerPage()),
+    );
 
-    void _navigateToOCR() async {
-      final result = await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const OCRScannerPage()),
-      );
-
-      if (result != null && result is String) {
-        _controller.text = result;
-        await _searchMedicine(result, directRegister: true);
-      }
+    if (result != null && result is String) {
+      _controller.text = result;
+      await _searchMedicine(result, directRegister: true);
+    }
   }
 
   @override
