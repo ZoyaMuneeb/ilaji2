@@ -30,9 +30,9 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
             context,
             MaterialPageRoute(
               builder: (_) => ConfirmMedicationPage(
-                                medData: result.first,
-                                selectedBrand: query,
-                              ),
+                medData: result.first,
+                selectedBrand: query,
+              ),
             ),
           );
         } else {
@@ -72,33 +72,54 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
     const primaryGreen = Color(0xFF4C9A84);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: const BackButton(color: Colors.black),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
+      backgroundColor: Colors.white,
       body: Column(
         children: [
+          // Green Header
           Container(
-            height: 120,
+            width: double.infinity,
+            padding: const EdgeInsets.only(top: 48, bottom: 24),
             decoration: const BoxDecoration(
               color: primaryGreen,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
             ),
-            child: const Center(
-              child: CircleAvatar(
-                radius: 50,
-                backgroundColor: Colors.white,
-                child: Icon(Icons.person, size: 50, color: Colors.grey),
-              ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const CircleAvatar(
+                  radius: 50,
+                  backgroundColor: Colors.white,
+                  child: Icon(Icons.person, size: 50, color: Colors.grey),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "My profile",
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                ),
+              ],
             ),
           ),
+
           const SizedBox(height: 24),
-          const Text("My profile", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+
+          // "Register medications" below curve in green
+          const Text(
+            "Register medications:",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryGreen),
+          ),
+
           const SizedBox(height: 16),
-          const Text("Register medications:", style: TextStyle(fontSize: 16)),
+
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: TextField(
               controller: _controller,
               textAlign: TextAlign.center,
@@ -113,8 +134,11 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
               ),
             ),
           ),
+
+          const SizedBox(height: 24),
           const Text("Or", style: TextStyle(fontSize: 16)),
           const SizedBox(height: 16),
+
           GestureDetector(
             onTap: _navigateToOCR,
             child: Container(
@@ -127,11 +151,12 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
               child: const Icon(Icons.camera_alt, color: Colors.white, size: 60),
             ),
           ),
+
           if (_isLoading)
             const Padding(
               padding: EdgeInsets.only(top: 20),
               child: CircularProgressIndicator(),
-            )
+            ),
         ],
       ),
     );

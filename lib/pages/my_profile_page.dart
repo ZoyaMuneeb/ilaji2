@@ -22,9 +22,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
   Future<void> fetchUserMeds() async {
     try {
       final user = supabase.auth.currentUser;
-      if (user == null) {
-        throw Exception("User not logged in");
-      }
+      if (user == null) throw Exception("User not logged in");
 
       final data = await supabase
           .from('user_medications')
@@ -49,44 +47,61 @@ class _MyProfilePageState extends State<MyProfilePage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        leading: const BackButton(color: Colors.black),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
       body: Column(
         children: [
+          // Header with green background, avatar, title, and back button
           Stack(
-            alignment: Alignment.topCenter,
             children: [
               Container(
-                height: 120,
+                width: double.infinity,
+                padding: const EdgeInsets.only(bottom: 40, top: 80),
                 decoration: const BoxDecoration(
                   color: primaryGreen,
                   borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
                 ),
+                child: Column(
+                  children: const [
+                    CircleAvatar(
+                      radius: avatarRadius,
+                      backgroundColor: Colors.white,
+                      child: Icon(Icons.person, size: 50, color: Colors.grey),
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      "My profile",
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Positioned(
-                top: 20,
-                child: CircleAvatar(
-                  radius: avatarRadius,
-                  backgroundColor: Colors.white,
-                  child: const Icon(Icons.person, size: 50, color: Colors.grey),
+                top: 40,
+                left: 16,
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 24),
-          const Text("My profile", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 32),
+          const Text(
+            "Register medications:",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryGreen),
+            textAlign: TextAlign.center,
+          ),
           const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text("Register medications:", style: TextStyle(fontSize: 16)),
+            padding: EdgeInsets.symmetric(horizontal: 32, vertical: 4),
+            child: Text(
+              "Register medications you take for easy access & reminders",
+              textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
@@ -95,30 +110,88 @@ class _MyProfilePageState extends State<MyProfilePage> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : userMeds.isEmpty
-                    ? const Center(child: Text("No medications added yet."))
-                    : ListView.builder(
-                        itemCount: userMeds.length,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        itemBuilder: (context, index) {
-                          final med = userMeds[index];
-                          return Card(
-                            margin: const EdgeInsets.symmetric(vertical: 8),
-                            child: ListTile(
-                              leading: const Icon(Icons.medication_outlined),
-                              title: Text(med['medicine_name'] ?? 'Unknown'),
-                              subtitle: Text(
-                                "${med['dosage']} • ${med['frequency']} • ${med['time_of_day']}",
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+          const SizedBox(height: 24),
+          const Text(
+            "Register allergies:",
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryGreen),
+            textAlign: TextAlign.center,
           ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 32, vertical: 4),
+            child: Text(
+              "Register medications you are allergic to to receive warnings.",
+              textAlign: TextAlign.center,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              children: [
+                Expanded(child: _addCard(context)), // Placeholder — replace if needed
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget sectionTitle(String title, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text(subtitle, style: const TextStyle(fontSize: 14, color: Colors.black54)),
+        ],
+      ),
+    );
+  }
+
+  Widget medicationGrid(List meds, bool loading) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 16,
+        children: [
+          ...meds.map((med) => buildMedCard(med)).toList(),
+          _addCard(context),
+        ],
+      ),
+    );
+  }
+
+  Widget buildMedCard(Map<String, dynamic> med) {
+    final name = med['medicine_name'] ?? 'Unknown';
+    final imagePath = 'assets/images/${name.toLowerCase().replaceAll(' ', '')}.jpg';
+    return SizedBox(
+      width: 140,
+      child: Column(
+        children: [
+          Container(
+            height: 100,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: Colors.grey.shade100,
+              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.asset(
+                imagePath,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => const Icon(Icons.medication, size: 60),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(name, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF4C9A84))),
+          if (med['pharm_name'] != null)
+            Text("(${med['pharm_name']})", style: const TextStyle(fontSize: 12, color: Color(0xFF4C9A84))),
         ],
       ),
     );
@@ -131,17 +204,18 @@ class _MyProfilePageState extends State<MyProfilePage> {
           context,
           MaterialPageRoute(builder: (_) => const RegisterMedicationPage()),
         );
-        fetchUserMeds(); // Refresh after returning
+        fetchUserMeds();
       },
-      child: Container(
-        height: 80,
-        decoration: BoxDecoration(
-          color: Colors.grey.shade200,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: const Center(
-          child: Icon(Icons.add, size: 36, color: Colors.black45),
+      child: SizedBox(
+        width: 140,
+        height: 140,
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.grey.shade100,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+          ),
+          child: const Center(child: Icon(Icons.add, size: 48, color: Colors.green)),
         ),
       ),
     );
