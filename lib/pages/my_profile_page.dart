@@ -98,7 +98,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 32, vertical: 4),
             child: Text(
-              "Register medications you take for easy access & reminders",
+              "Register medications you take for easy access & reminders.",
               textAlign: TextAlign.center,
             ),
           ),
@@ -127,7 +127,7 @@ class _MyProfilePageState extends State<MyProfilePage> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                Expanded(child: _addCard(context)), // Placeholder — replace if needed
+                Expanded(child: _addCard(context)),
               ],
             ),
           ),
@@ -190,8 +190,8 @@ class _MyProfilePageState extends State<MyProfilePage> {
           ),
           const SizedBox(height: 4),
           Text(name, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF4C9A84))),
-          if (med['pharm_name'] != null)
-            Text("(${med['pharm_name']})", style: const TextStyle(fontSize: 12, color: Color(0xFF4C9A84))),
+          //if (med['pharm_name'] != null)
+          //  Text("(${med['pharm_name']})", style: const TextStyle(fontSize: 12, color: Color(0xFF4C9A84))),
         ],
       ),
     );
@@ -200,11 +200,10 @@ class _MyProfilePageState extends State<MyProfilePage> {
   Widget _addCard(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        await Navigator.push(
+        Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const RegisterMedicationPage()),
-        );
-        fetchUserMeds();
+        ).then((_) => fetchUserMeds()); // Refresh on return
       },
       child: SizedBox(
         width: 140,

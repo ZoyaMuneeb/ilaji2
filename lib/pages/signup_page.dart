@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase/supabase.dart';
 import '../supabase.dart';
-import 'my_profile_page.dart';
 import 'login_page.dart';
 
 class SignupPage extends StatefulWidget {

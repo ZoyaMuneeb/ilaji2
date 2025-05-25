@@ -36,9 +36,20 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
             ),
           );
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Medication found. Tap "+" to confirm.')),
-          );
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ConfirmMedicationPage(
+                medData: result.first,
+                selectedBrand: query,
+              ),
+            ),
+          ).then((_) {
+            // On return, do something if needed
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text("Returned from confirmation")),
+            );
+          });
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -110,7 +121,6 @@ class _RegisterMedicationPageState extends State<RegisterMedicationPage> {
 
           const SizedBox(height: 24),
 
-          // "Register medications" below curve in green
           const Text(
             "Register medications:",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryGreen),

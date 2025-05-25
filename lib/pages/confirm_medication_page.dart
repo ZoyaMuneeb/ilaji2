@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../supabase.dart'; // Make sure this points to your custom supabase.dart
+import '../supabase.dart'; // Make sure this is your custom supabase client
 
 class ConfirmMedicationPage extends StatefulWidget {
   final Map<String, dynamic> medData;
@@ -18,7 +18,7 @@ class ConfirmMedicationPage extends StatefulWidget {
 class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
   final TextEditingController _doseController = TextEditingController(text: '25 µg');
   String _frequency = 'Once a day';
-  String _timeOfDay = 'Morning (daily)';
+  String _timeOfDay = 'Morning';
   bool _reminderOn = true;
   bool _isSaving = false;
 
@@ -41,14 +41,15 @@ class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
         'dosage': _doseController.text.trim(),
         'frequency': _frequency,
         'time_of_day': _timeOfDay,
-        'reminder': _reminderOn,
+        'set_reminder': _reminderOn,
       });
+
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Medication added successfully")),
       );
 
-      Navigator.popUntil(context, (route) => route.isFirst);
+      Navigator.pop(context); // Return to previous page
     } catch (e) {
       print("Error inserting medication: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -66,110 +67,136 @@ class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
     final imagePath = 'assets/images/${brandName.toLowerCase().replaceAll(' ', '')}.jpg';
 
     return Scaffold(
-      appBar: AppBar(
-        leading: const BackButton(color: Colors.black),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            height: 120,
-            decoration: const BoxDecoration(
-              color: primaryGreen,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
-            ),
-            child: const Center(
-              child: CircleAvatar(
-                radius: 50,
-                backgroundColor: Colors.white,
-                child: Icon(Icons.person, size: 50, color: Colors.grey),
+      backgroundColor: Colors.white,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Green Header
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.only(top: 48, bottom: 24),
+              decoration: const BoxDecoration(
+                color: primaryGreen,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      const SizedBox(width: 16),
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  const CircleAvatar(
+                    radius: 50,
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.person, size: 50, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Register medications:",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          const Text("Register medications:", style: TextStyle(fontSize: 16)),
-          const SizedBox(height: 8),
-          Text(
-            "$brandName (${widget.medData['pharm_name'] ?? ''})",
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.asset(
-              imagePath,
-              width: 160,
-              height: 100,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.medication, size: 60),
+
+            const SizedBox(height: 24),
+
+            Text(
+              "$brandName (${widget.medData['pharm_name'] ?? ''})",
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            widget.medData['indication'] ?? 'Medication for your condition',
-            style: const TextStyle(fontSize: 15, color: Colors.black87),
-          ),
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Column(
-              children: [
-                _buildInputRow("What is your daily dose?", _doseController),
-                const SizedBox(height: 12),
-                _buildOptionRow("How many times do you take this a day?", _frequency, () {
-                  setState(() {
-                    _frequency = _frequency == 'Once a day' ? 'Twice a day' : 'Once a day';
-                  });
-                }),
-                const SizedBox(height: 12),
-                _buildOptionRow("What time of day do you take it?", _timeOfDay, () {
-                  setState(() {
-                    _timeOfDay = _timeOfDay == 'Morning (daily)' ? 'Evening' : 'Morning (daily)';
-                  });
-                }),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text("Set reminders?", style: TextStyle(fontSize: 15)),
-                    Switch(
-                      value: _reminderOn,
-                      activeColor: primaryGreen,
-                      onChanged: (val) {
-                        setState(() => _reminderOn = val);
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryGreen,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    onPressed: _isSaving ? null : _saveMedication,
-                    child: _isSaving
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text("Add medication", style: TextStyle(color: Colors.white)),
+
+            const SizedBox(height: 12),
+
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(
+                imagePath,
+                width: 160,
+                height: 100,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    const Icon(Icons.medication, size: 60),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            Text(
+              widget.medData['indication'] ?? 'Medication for your condition',
+              style: const TextStyle(fontSize: 15, color: Colors.black87),
+              textAlign: TextAlign.center,
+            ),
+
+            const SizedBox(height: 24),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  _buildInputRow("What is your daily dose?", _doseController),
+                  const SizedBox(height: 12),
+                  _buildOptionRow("How many times do you take this a day?", _frequency, () {
+                    setState(() {
+                      _frequency = _frequency == 'Once a day' ? 'Twice a day' : 'Once a day';
+                    });
+                  }),
+                  const SizedBox(height: 12),
+                  _buildOptionRow("What time of day do you take it?", _timeOfDay, () {
+                    setState(() {
+                      _timeOfDay = _timeOfDay == 'Morning' ? 'Night' : 'Morning';
+                    });
+                  }),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text("Set reminders?", style: TextStyle(fontSize: 15)),
+                      Switch(
+                        value: _reminderOn,
+                        activeColor: primaryGreen,
+                        onChanged: (val) {
+                          setState(() => _reminderOn = val);
+                        },
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: const Text("Wrong medication? Scan again",
-                      style: TextStyle(decoration: TextDecoration.underline)),
-                ),
-              ],
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryGreen,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      onPressed: _isSaving ? null : _saveMedication,
+                      child: _isSaving
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text("Add medication", style: TextStyle(color: Colors.white)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Text(
+                      "Wrong medication? Scan again",
+                      style: TextStyle(decoration: TextDecoration.underline),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
