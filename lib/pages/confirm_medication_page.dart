@@ -49,7 +49,7 @@ class _ConfirmMedicationPageState extends State<ConfirmMedicationPage> {
         const SnackBar(content: Text("Medication added successfully")),
       );
 
-      Navigator.pop(context); // Return to previous page
+      Navigator.popUntil(context, (route) => route.isFirst);
     } catch (e) {
       print("Error inserting medication: $e");
       ScaffoldMessenger.of(context).showSnackBar(

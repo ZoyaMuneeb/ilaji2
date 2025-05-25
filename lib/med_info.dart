@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:supabase/supabase.dart';
-
-final supabase = SupabaseClient(
-  'https://rotfxfkenueckwaemhvw.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvdGZ4ZmtlbnVlY2t3YWVtaHZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc0MDE3MDQsImV4cCI6MjA2Mjk3NzcwNH0.4M4xgbYKE_3Im6BQLiSnrLtjgCnqEVie9T0xgbZRLdc', // keep this safe in production
-);
+import 'package:ilaji/supabase.dart';
 
 class InfoTile extends StatelessWidget {
   final IconData icon;
@@ -70,20 +65,6 @@ class BottomTab extends StatelessWidget {
   }
 }
 
-void main() {
-  runApp(MedInfoApp());
-}
-
-class MedInfoApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: MedPage(medName: 'Astatin'), // dynamic input here
-      debugShowCheckedModeBanner: false,
-    );
-  }
-}
-
 class MedPage extends StatefulWidget {
   final String medName;
 
@@ -100,6 +81,7 @@ class _MedPageState extends State<MedPage> {
   String indication = '';
   String category = '';
   String pharmaName = '';
+  String imagePath = '';
   bool loading = true;
 
   @override
@@ -115,6 +97,9 @@ class _MedPageState extends State<MedPage> {
           .select()
           .ilike('brand_names', '%${widget.medName}%') // case-insensitive substring match
           .single();
+
+      final cleanName = widget.medName.replaceAll(' ', '');
+      imagePath = 'assets/images/${cleanName[0].toUpperCase()}${cleanName.substring(1)}.png';
 
       setState(() {
         pregnancy = response['pregnancy'] ?? 'No data';
@@ -146,7 +131,7 @@ class _MedPageState extends State<MedPage> {
             ? const Center(child: CircularProgressIndicator())
             : Column(
           children: [
-            // Medication image area (static for now)
+            // Medication image area
             Container(
               color: Colors.green[200],
               padding: const EdgeInsets.all(16),
@@ -155,20 +140,26 @@ class _MedPageState extends State<MedPage> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      'assets/zofran_box.png', // You could also fetch this path from Supabase
+                      imagePath,
                       height: 120,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                      const Icon(Icons.medication, size: 60),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 4, horizontal: 8),
                     decoration: BoxDecoration(
                       color: Colors.yellow[700],
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       category,
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87),
                     ),
                   ),
                 ],
@@ -191,15 +182,16 @@ class _MedPageState extends State<MedPage> {
             ),
 
             Padding(
-              padding: EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16.0),
               child: Text(
                 indication,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.black87),
+                style: const TextStyle(
+                    fontSize: 14, color: Colors.black87),
               ),
             ),
 
-            // Warning icons from Supabase
+            // Warning icons
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
@@ -229,11 +221,12 @@ class _MedPageState extends State<MedPage> {
 
             const Spacer(),
 
-            // Bottom navigation mock
+            // Bottom nav mock
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: Colors.grey[300]!)),
+                border: Border(
+                    top: BorderSide(color: Colors.grey[300]!)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
