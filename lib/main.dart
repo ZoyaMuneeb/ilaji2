@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'pages/splash_screen.dart';
+import 'pages/pregnancy_info_page.dart';
+import 'pages/before_taking_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +26,21 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const SplashScreen(),
+      onGenerateRoute: (settings) {
+        if (settings.name == '/pregnancy') {
+          final medName = settings.arguments as String;
+          return MaterialPageRoute(
+            builder: (_) => PregnancyInfoPage(medName: medName),
+          );
+        }
+        // if (settings.name == '/before-taking') {
+        //   final medName = settings.arguments as String;
+        //   return MaterialPageRoute(
+        //     builder: (_) => BeforeTakingPage(medName: medName),
+        //   );
+        // }
+        return null; // fallback for unknown routes
+      },
     );
   }
 }

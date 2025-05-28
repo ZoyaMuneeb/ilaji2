@@ -40,7 +40,6 @@ class _MyProfilePageState extends State<MyProfilePage> {
         isLoadingMeds = false;
       });
     } catch (e) {
-      print("Fetch Meds error: $e");
       setState(() => isLoadingMeds = false);
     }
   }
@@ -116,18 +115,34 @@ class _MyProfilePageState extends State<MyProfilePage> {
   }
 
   Widget sectionTitle(String title, String subtitle) {
+    final isAllergy = title.toLowerCase().contains('allerg');
+    final titleColor = isAllergy ? Colors.red : const Color(0xFF4C9A84);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF4C9A84))),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: titleColor,
+            ),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(fontSize: 14, color: Colors.black54)),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 14, color: Colors.black54),
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     );
   }
+
 
   Widget medicationGrid(List meds, bool loading) {
     if (loading) return const Center(child: CircularProgressIndicator());
