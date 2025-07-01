@@ -1,23 +1,59 @@
 import 'package:flutter/material.dart';
+import '../med_info.dart';
 import '../supabase.dart';
 
-class PregnancyInfoPage extends StatelessWidget {
+class PregnancyInfoPage extends StatefulWidget {
   final String medName;
 
   const PregnancyInfoPage({super.key, required this.medName});
 
   @override
+  State<PregnancyInfoPage> createState() => _PregnancyInfoPageState();
+}
+
+class _PregnancyInfoPageState extends State<PregnancyInfoPage> {
+  String pregnancyText = '';
+  String breastfeedingText = '';
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchPregnancyData();
+  }
+
+  Future<void> fetchPregnancyData() async {
+    try {
+      final response = await supabase
+          .from('medicine')
+          .select('pregnancy, breastfeeding')
+          .ilike('brand_names', '%${widget.medName}%')
+          .single();
+
+      setState(() {
+        pregnancyText = response['pregnancy'] ?? 'Not specified';
+        breastfeedingText = response['breastfeeding'] ?? 'Not specified';
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        pregnancyText = 'Error loading data';
+        breastfeedingText = 'Error loading data';
+        isLoading = false;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)?.settings.arguments as String?;
-    final String medicine = args ?? medName;
-
-    // Dummy data for now, to be replaced with real data lookup if needed
-    final String pregnancyText = 'Not recommended in first trimester';
-    final String breastfeedingText = 'Not recommended';
+    final String medicine = args ?? widget.medName;
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
         children: [
           // Top pink header with big pregnancy icon
           Container(
@@ -27,30 +63,17 @@ class PregnancyInfoPage extends StatelessWidget {
               color: Colors.pink[100],
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(60)),
             ),
-            child: Column(
-              children: const [
-                Icon(Icons.pregnant_woman, size: 60, color: Colors.white),
-              ],
-            ),
+            child: const Icon(Icons.pregnant_woman, size: 60, color: Colors.white),
           ),
-
           const SizedBox(height: 16),
           const Text(
             "Pregnancy",
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: Colors.pink,
-            ),
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.pink),
           ),
           const SizedBox(height: 8),
           const Text(
             "Pregnancy",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.pink,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.pink),
           ),
           const SizedBox(height: 8),
           Text(
@@ -63,11 +86,7 @@ class PregnancyInfoPage extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             "Breastfeeding",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.pink,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.pink),
           ),
           const SizedBox(height: 8),
           Text(
@@ -76,7 +95,6 @@ class PregnancyInfoPage extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const Spacer(),
-
           // Bottom tab bar
           Container(
             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -88,15 +106,21 @@ class PregnancyInfoPage extends StatelessWidget {
               child: Row(
                 children: [
                   _tabButton(context, 'Overview', false, () {
-                    Navigator.popUntil(context, ModalRoute.withName('/'));
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => MedPage(medName: medicine)),
+                    );
                   }),
                   _tabButton(context, 'Before taking', false, () {
                     Navigator.pushNamed(context, '/before-taking', arguments: medicine);
                   }),
                   _tabButton(context, 'Side effects', false, () {
-                    // Add logic here later
+                    Navigator.pushNamed(context, '/side-effects', arguments: medicine);
                   }),
                   _tabButton(context, 'Pregnancy', true, () {}),
+                  _tabButton(context, 'Dosage', false, () {
+                    Navigator.pushNamed(context, '/dosage', arguments: medicine);
+                  }),
                 ],
               ),
             ),

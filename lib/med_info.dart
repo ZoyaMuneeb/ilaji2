@@ -287,6 +287,9 @@ class _MedPageState extends State<MedPage> {
                         _tabButton(context, 'Pregnancy', false, () {
                           Navigator.pushNamed(context, '/pregnancy', arguments: widget.medName);
                         }),
+                        _tabButton(context, 'Dosage', false, () {
+                          Navigator.pushNamed(context, '/dosage', arguments: widget.medName);
+                        }),
                       ],
                     ),
                   ),
