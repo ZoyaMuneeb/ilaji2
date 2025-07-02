@@ -38,6 +38,8 @@ dependencies:
   realtime_client: ^1.4.0
   storage_client: ^1.5.4
   flutter_dotenv: ^5.1.0
+  shared_preferences: ^2.2.2
+
 
 
   # The following adds the Cupertino Icons font to your application.

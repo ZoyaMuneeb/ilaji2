@@ -66,53 +66,73 @@ class _MyProfilePageState extends State<MyProfilePage> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     const Color primaryGreen = Color(0xFF4C9A84);
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: ListView(
+        child: Column(
           children: [
-            // Header
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.only(bottom: 40, top: 80),
-              decoration: const BoxDecoration(
-                color: primaryGreen,
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
+            // Custom back button
+            Align(
+              alignment: Alignment.topLeft,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Color(0xFF4C9A84)),
+                onPressed: () => Navigator.pop(context),
               ),
-              child: Column(
-                children: const [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, size: 50, color: Colors.grey),
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    "My profile",
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+            ),
+            Expanded(
+              child: ListView(
+                children: [
+                  // Header
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.only(bottom: 40, top: 80),
+                    decoration: const BoxDecoration(
+                      color: primaryGreen,
+                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(40)),
+                    ),
+                    child: Column(
+                      children: const [
+                        CircleAvatar(
+                          radius: 50,
+                          backgroundColor: Colors.white,
+                          child: Icon(Icons.person, size: 50, color: Colors.grey),
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          "My profile",
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: 24),
+                  sectionTitle(
+                    "Register medications:",
+                    "Register medications you take for easy access & reminders.",
+                  ),
+                  medicationGrid(userMeds, isLoadingMeds),
+                  sectionTitle(
+                    "Register allergies:",
+                    "Register medications you are allergic to to receive warnings.",
+                  ),
+                  allergyGrid(userAllergies, isLoadingAllergies),
                 ],
               ),
             ),
-
-            const SizedBox(height: 24),
-            sectionTitle("Register medications:", "Register medications you take for easy access & reminders."),
-            medicationGrid(userMeds, isLoadingMeds),
-
-            sectionTitle("Register allergies:", "Register medications you are allergic to to receive warnings."),
-            allergyGrid(userAllergies, isLoadingAllergies),
           ],
         ),
       ),
     );
   }
+
 
   Widget sectionTitle(String title, String subtitle) {
     final isAllergy = title.toLowerCase().contains('allerg');

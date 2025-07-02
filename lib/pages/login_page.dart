@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../supabase.dart';
+import 'home_page.dart';
 import 'my_profile_page.dart';
 import 'signup_page.dart';
 
@@ -31,7 +32,7 @@ class _LoginPageState extends State<LoginPage> {
       if (response.user != null && mounted) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const MyProfilePage()),
+          MaterialPageRoute(builder: (_) => const HomePage()),
         );
       }
     } catch (e) {

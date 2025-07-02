@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:ilaji/pages/my_profile_page.dart';
 
 import 'pages/splash_screen.dart';
 import 'pages/pregnancy_info_page.dart';
@@ -28,6 +29,9 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const SplashScreen(),
+      routes: {
+        '/profile': (context) => const MyProfilePage(),
+      },
       onGenerateRoute: (settings) {
         if (settings.name == '/pregnancy') {
           final medName = settings.arguments as String;
@@ -36,13 +40,6 @@ class MyApp extends StatelessWidget {
           );
         }
 
-        // if (settings.name == '/before-taking') {
-        //   final medName = settings.arguments as String;
-        //   return MaterialPageRoute(
-        //     builder: (_) => BeforeTakingPage(medName: medName),
-        //   );
-        // }
-
         if (settings.name == '/dosage') {
           final medName = settings.arguments as String;
           return MaterialPageRoute(
@@ -50,8 +47,9 @@ class MyApp extends StatelessWidget {
           );
         }
 
-        return null; // fallback for unknown routes
+        return null;
       },
     );
+
   }
 }
