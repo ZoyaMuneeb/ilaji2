@@ -7,7 +7,8 @@ plugins {
 
 android {
     namespace = "com.example.ilaji"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36   // Use the latest compileSdk
+
     ndkVersion = "27.0.12077973"
 
     compileOptions {
@@ -21,11 +22,12 @@ android {
 
     defaultConfig {
         applicationId = "com.example.ilaji"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = (findProperty("flutter.minSdkVersion")?.toString()?.toInt() ?: 23)
+        targetSdk = (findProperty("flutter.targetSdkVersion")?.toString()?.toInt() ?: 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
+
 
     buildTypes {
         release {
@@ -42,3 +44,4 @@ android {
 flutter {
     source = "../.."
 }
+
