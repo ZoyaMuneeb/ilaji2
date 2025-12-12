@@ -6,6 +6,10 @@ import 'pages/splash_screen.dart';
 import 'pages/pregnancy_info_page.dart';
 import 'pages/before_taking_page.dart';
 import 'pages/dosage_page.dart'; // Make sure this path is correct
+import 'package:ilaji/pages/home_page.dart';
+import 'pages/side_effects_page.dart';
+import 'pages/before_taking_page.dart';
+import 'pages/interactions_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +32,8 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
         useMaterial3: true,
       ),
-      home: const SplashScreen(),
+      //home: BeforeTakingPage(medName: 'Astatin'), // Skip directly to home
+      home: const SplashScreen(), // Comment this out
       routes: {
         '/profile': (context) => const MyProfilePage(),
       },
@@ -40,13 +45,31 @@ class MyApp extends StatelessWidget {
           );
         }
 
+        if (settings.name == '/side-effects') {
+          final medName = settings.arguments as String;
+          return MaterialPageRoute(
+            builder: (_) => SideEffectsPage(medName: medName),
+          );
+        }
+
         if (settings.name == '/dosage') {
           final medName = settings.arguments as String;
           return MaterialPageRoute(
             builder: (_) => DosagePage(medName: medName),
           );
         }
-
+        if (settings.name == '/before-taking') {
+          final medName = settings.arguments as String;
+          return MaterialPageRoute(
+            builder: (_) => BeforeTakingPage(medName: medName),
+          );
+        }
+        if (settings.name == '/interactions') {
+          final medName = settings.arguments as String;
+          return MaterialPageRoute(
+            builder: (_) => InteractionsPage(medName: medName),
+          );
+        }
         return null;
       },
     );
